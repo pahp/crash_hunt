@@ -8,8 +8,12 @@
 # PLEASE NOTE:
 # You must specify the program you want to run in the script (see below)
 
+
 count=0
 infile=$1
+
+# set memory limit to 500MB to catch runaway consumers
+ulimit -Sv 500000 
 
 if [[ -z $1 ]]
 then
@@ -29,25 +33,29 @@ do
 	# create the fuzzed file
 	zzuf -c -s $ts -r0.01 < $infile > $outfile
 
-	# COMMAND TO TEST -- UPDATE THIS COMMAND ACCORDING TO YOUR NEEDS
 
 	CURPID=$$ # get current PID
-
+	
+	# COMMAND TO TEST -- UPDATE THIS COMMAND ACCORDING TO YOUR NEEDS
 	##################################################
 	# YOU NEED TO SPECIFY YOUR COMMAND TO RUN BELOW! #
 	##################################################
 
 	# example programs (only the uncommented one will run)
-	#oggenc $outfile -o /dev/null		# music encoder
-	#unxz -c $outfile > /dev/null 		# decompressor
-	#img2sixel $outfile -o /dev/null	# display images as sixels
-	#convert -size 400x600 $outfile $CURPID.png	# image converter
-	./asciiart $outfile					# display image as ascii blocks
+	#COMMAND="oggenc $outfile -o /dev/null"		# music encoder
+	#COMMAND="unxz -c $outfile > /dev/null" 		# decompressor
+	#COMMAND="img2sixel $outfile -o /dev/null"	# display images as sixels
+	#COMMAND="convert -size 400x600 $outfile $CURPID.png"	# image converter
+
+	COMMAND="./asciiart $outfile" # display image as ascii blocks
 
 	#################################################
 	# YOUR COMMAND SHOULD HAVE BEEN SPECIFIED ABOVE #
 	# AND IT NEEDS TO USE $outfile AS ITS INPUT!    #
 	#################################################
+
+	# run command defined above
+	$COMMAND
 
 	ret=$?						# get the return value
 	if [[ -f $CURPID ]]
